@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krikbuzz Live</title><link rel="manifest" href="/manifest.json"><link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fd;--card:#fff;--ink:#202124;--mute:#5f6368;--line:#dadce0;--blue:#1967d2;--green:#137333;--red:#c5221f;--gold:#fbbc04}
+@media(prefers-color-scheme:dark){:root{--bg:#17181b;--card:#222327;--ink:#e8eaed;--mute:#bdc1c6;--line:#43464b}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif}
+h1,h2{margin:0 0 .5rem;line-height:1.2}h2{font-size:1.15rem;font-weight:500}p{margin:.4rem 0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.25rem}
+input{font:inherit;width:100%;min-width:0;padding:.8rem 1rem;margin:.35rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button{font:500 .95rem Roboto,sans-serif;padding:.65rem 1.3rem;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}button:hover{filter:brightness(.95)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.logo{font-weight:900;font-size:1.6rem;color:var(--blue)}.logo i{display:inline-block;width:.8em;height:.8em;margin-right:.3em;border-radius:50%;background:var(--red)}
+#gate{min-height:100vh;display:grid;place-items:center;padding:1rem}#gate .card{width:100%;max-width:26rem;text-align:center;padding:2rem}#authf button.main{width:100%;margin:.6rem 0}
+.wrap{max-width:52rem;margin:auto;padding:1rem;display:grid;gap:1rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+#hero{background:linear-gradient(125deg,#0b3d91,#1967d2 55%,#137333);color:#fff;border-radius:24px;padding:1.25rem 1.5rem}#hero p{color:#fff}
+#score{font-size:clamp(3.5rem,16vw,5.5rem);font-weight:900;line-height:1.1}
+#chips{display:flex;flex-wrap:wrap;gap:.4rem;min-height:2.3rem}#chips span{display:grid;place-items:center;min-width:2.3rem;height:2.3rem;border-radius:99px;background:#fff;color:#202124;font-weight:700}
+#chips .four{background:#a8dafb}#chips .six{background:var(--gold)}#chips .out{background:var(--red);color:#fff}
+nav{display:flex;gap:.4rem;overflow:auto;padding:4px}nav button{flex:1;white-space:nowrap}nav button[aria-pressed=true]{background:var(--blue);color:#fff}
+ul,ol{list-style:none;margin:0;padding:0;max-height:26rem;overflow:auto;overflow-wrap:anywhere}li{display:flex;gap:.75rem;padding:.7rem .25rem;border-bottom:1px solid var(--line)}li b{min-width:2.6rem;color:var(--blue)}
+#feed .four span{color:var(--blue);font-weight:700}#feed .six span{color:var(--green);font-weight:700}#feed .out span{color:var(--red);font-weight:700}
+#pick{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.75rem}#pick button{padding:1.2rem .25rem;font-size:1.3rem}#pick button[aria-pressed=true]{background:var(--green);color:#fff}
+.row{display:flex;gap:.5rem;align-items:center;margin-top:.5rem}#ans:not(:empty){border-left:4px solid var(--green);padding:.5rem .75rem;color:var(--ink)}
+#msg{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);width:min(92%,28rem);background:#202124;color:#fff;border-radius:10px;padding:.8rem 1rem;z-index:2}#msg:empty{display:none}
+</style>
+<div id="gate" hidden><main class="card"><div class="logo"><i></i>Krikbuzz Live</div><h1 id="title">Log in</h1><p>Follow every ball, predict overs and chat with fans.</p>
+<form id="authf"><input id="name" name="name" placeholder="Your name" aria-label="Your name" hidden><input name="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required><input name="password" type="password" placeholder="Password (6 or more characters)" aria-label="Password" minlength="6" required><button class="main" id="go">Log in</button></form>
+<button id="swap">Create an account</button></main></div>
+<div id="app" class="wrap" hidden>
+<header class="bar"><div class="logo"><i></i>Krikbuzz Live</div><div><span id="who"></span> <button id="out">Sign out</button></div></header>
+<section id="hero" aria-label="Live score"><div class="bar"><span>Chennai Comets vs Mumbai Mariners</span><span id="net" role="status">Connecting…</span></div><div id="score">0/0</div><p id="meta">Waiting for the first ball…</p><div id="chips" aria-label="This over"></div><button id="sim" hidden>Bowl a ball (admin)</button></section>
+<nav aria-label="Match sections"><button data-t="live" aria-pressed="true">Live</button><button data-t="play" aria-pressed="false">Predict</button><button data-t="talk" aria-pressed="false">Chat</button><button data-t="ask" aria-pressed="false">Ask the match</button></nav>
+<main>
+<section class="card" id="live"><div id="sum" hidden><h2 id="sumt"></h2><ul id="suml"></ul></div><h2>Ball by ball</h2><ul id="feed"><li>Waiting for the next ball…</li></ul></section>
+<div id="play" hidden><section class="card"><h2>Predict the next over</h2><p id="open">Waiting for the match…</p><p>10 points for the right range, 3 for the range next to it.</p><div id="pick"><button>0-5</button><button>6-10</button><button>11+</button></div></section><br><section class="card"><h2>Leaderboard</h2><ol id="board"><li>No points yet. Make the first prediction.</li></ol></section></div>
+<section class="card" id="talk" hidden><h2>Fan chat</h2><ul id="chat" aria-live="polite"></ul><form id="chatf" class="row"><input aria-label="Message" placeholder="Cheer for your team" maxlength="200" required><button class="main">Send</button></form></section>
+<section class="card" id="ask" hidden><h2>Ask the match</h2><p>Answers come only from this match's ball data.</p><div class="row" id="ideas"><button>Who is the top scorer?</button><button>What is the run rate?</button></div><form id="askf" class="row"><button type="button" id="mic" aria-label="Ask by voice">🎤</button><input aria-label="Question" placeholder="Ask about the score" required><button type="button" id="mic">Speak</button><button class="main">Ask</button></form><p id="ans" aria-live="polite"></p></section>
+</main></div>
+<p id="msg" role="alert"></p>
+<script>
+const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s);
+let me=null,last=null,seq=null,wait=500,signup=false,timer,openKey;
+try{me=JSON.parse(localStorage.getItem('me'))}catch{}
+const toast=t=>{$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',4000)};
+const signOut=()=>{try{localStorage.removeItem('me')}catch{}location.reload()};
+async function api(path,body){
+ try{const r=await fetch('/api/'+path,body&&{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(me?.token||'')},body:JSON.stringify(body)});
+  const d=await r.json();if(r.status===401&&!path.startsWith('auth'))signOut();if(!r.ok)throw Error(d.error);return d}
+ catch(e){toast(e.message);return null}}
+const item=(tag,text,id)=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=tag;s.textContent=text;li.append(b,s);if(id)li.id=id;return li};
+const push=(list,li)=>{if(!list.querySelector('b'))list.replaceChildren();list.prepend(li);while(list.children.length>60)list.lastChild.remove()};
+const openOver=()=>{const s=last?.state;if(!s)return{innings:1,over:1};if(s.inningsOver)return{innings:s.innings===1?2:1,over:1};return{innings:s.innings,over:Math.floor(s.legal/6)+(s.newOver?1:2)}};
+async function board(){const d=await api('matches/demo/leaderboard');if(d?.leaderboard.length)$('board').replaceChildren(...d.leaderboard.map((u,i)=>item(i+1,`${u.name}: ${u.points} points`)))}
+async function chats(){const d=await api('matches/demo/chat');if(!d)return;$('chat').replaceChildren(item('','No messages yet. Say hello.'));d.messages.forEach(m=>push($('chat'),item(m.name,m.text)))}
+const summary=m=>{if(!m)return;$('sum').hidden=false;$('sumt').textContent=m.text;$('suml').replaceChildren(...m.highlights.map(h=>item('',h)))};
+function onBall(b){seq=b.seq;last=b;try{localStorage.setItem('card',JSON.stringify(b))}catch{}const s=b.score,kind=b.wicket?'out':b.batRuns===4?'four':b.batRuns===6?'six':'';
+ $('score').textContent=s.runs+'/'+s.wickets;$('meta').textContent=`${b.team} batting, ${s.overs} overs, run rate ${s.runRate}`+(s.target?`, target ${s.target}`:'');
+ const li=item(`${b.over}.${b.ball}`,b.commentary||`${b.bowler} to ${b.batter}: ${b.outcome}`,'b'+b.seq);li.className=kind;push($('feed'),li);
+ const c=$('chips'),key=[b.game,b.innings,b.over].join();if(c.dataset.over!==key){c.replaceChildren();c.dataset.over=key}
+ const chip=document.createElement('span');chip.textContent=b.outcome;chip.className=kind;c.append(chip);
+ const o=openOver(),k=o.innings+'-'+o.over;if(k!==openKey){openKey=k;all('#pick button').forEach(x=>x.ariaPressed='false')}
+ $('open').textContent=o.over>20?'Predictions reopen next innings.':`Open now: innings ${o.innings}, over ${o.over}`}
+async function connect(){
+ if(seq===null){const d=await api('matches');if(!d)return setTimeout(connect,2000);seq=Math.max(0,d.matches[0].latestSeq-30)}
+ const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?matchId=demo&since=${seq}`);
+ ws.onopen=()=>{$('net').textContent='● Live';wait=500;board();chats();api('matches/demo/summary').then(d=>summary(d?.summary))};
+ ws.onmessage=e=>{const m=JSON.parse(e.data);
+  if(m.type==='ball'&&m.seq>seq){onBall(m);}
+  if(m.type==='commentary'){const s=document.querySelector(`#b${m.seq} span`);if(s)s.textContent=m.text}
+  if(m.type==='chat')push($('chat'),item(m.name,m.text));
+  if(m.type==='summary')summary(m);if(m.type==='leaderboard')board()};
+ ws.onclose=()=>{$('net').textContent='Offline. Reconnecting…';setTimeout(connect,wait);wait=Math.min(wait*2,8000)}}
+function enter(){$('gate').hidden=true;$('app').hidden=false;$('who').textContent=me.user.name;$('sim').hidden=me.user.role!=='admin';
+ try{const b=JSON.parse(localStorage.getItem('card'));if(b){$('score').textContent=b.score.runs+'/'+b.score.wickets;$('meta').textContent=`Last saved: ${b.team}, ${b.score.overs} overs`}}catch{}
+ connect()}
+$('swap').onclick=()=>{signup=!signup;$('name').hidden=!signup;$('name').required=signup;$('title').textContent=$('go').textContent=signup?'Create account':'Log in';$('swap').textContent=signup?'I already have an account':'Create an account'};
+$('authf').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;const d=await api('auth/'+(signup?'signup':'login'),Object.fromEntries(new FormData(e.target)));$('go').disabled=false;
+ if(d){me=d;try{localStorage.setItem('me',JSON.stringify(d))}catch{}enter()}};
+$('out').onclick=signOut;$('sim').onclick=()=>api('matches/demo/simulate',{});
+all('nav button').forEach(n=>n.onclick=()=>all('nav button').forEach(x=>{x.ariaPressed=String(x===n);$(x.dataset.t).hidden=x!==n}));
+all('#pick button').forEach(p=>p.onclick=async()=>{const d=await api('matches/demo/predictions',{...openOver(),bucket:p.textContent});if(d){p.ariaPressed='true';toast(`Saved ${d.bucket} for over ${d.over}`)}});
+all('#ideas button').forEach(i=>i.onclick=()=>{$('askf').querySelector('input').value=i.textContent;$('askf').requestSubmit()});
+$('askf').onsubmit=async e=>{e.preventDefault();$('ans').textContent='Checking the ball data…';const d=await api('matches/demo/ask',{question:$('askf').querySelector('input').value});$('ans').textContent=d?.answer||''};
+$('chatf').onsubmit=async e=>{e.preventDefault();if(await api('matches/demo/chat',{text:e.target[0].value}))e.target.reset()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('mic').hidden=!SR;
+$('mic').onclick=()=>{const r=new SR();r.lang='en-IN';r.onresult=e=>{$('askf').querySelector('input').value=e.results[0][0].transcript;$('askf').requestSubmit()};r.onerror=()=>toast('Could not hear you. Type your question.');r.start();toast('Listening…')};
+navigator.serviceWorker?.register('/sw.js');
+me?enter():$('gate').hidden=false;
+</script></html>
