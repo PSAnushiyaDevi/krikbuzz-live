@@ -1,12 +1,20 @@
 # Krikbuzz Live
-## Setup
-`npm install`, copy `.env.example` to `.env`, then `node --env-file=.env server.js` (Node 20.6+). Tests: `npm test`.
+Live: https://krikbuzz-live-1-q2rv.onrender.com
 
-Deploy: an always-on Node host (start `npm start`) plus hosted Postgres in `DATABASE_URL`. A host that sleeps will fail the live-link rule.
+## Setup
+Node 20.6+. `npm install`, copy `.env.example` to `.env`, fill it in, then `node --env-file=.env server.js`.
+Tests: `npm test`
+
 ## Test logins
-Admin: from ADMIN_EMAIL / ADMIN_PASSWORD (add the values you deploy with). Fan: sign up.
+Admin: YOUR_ADMIN_EMAIL / YOUR_ADMIN_PASSWORD
+Fan: use "Create an account"
+
 ## Feature status
-Done: M1-M7, G1 (set REDIS_URL and a shared DATABASE_URL), G2, offline last score (PWA), voice ask (supported browsers). Not done: push notifications. Load test: `node test/load.js https://your-link`. Contract tests: `BASE_URL=https://your-link npm test`. Overs are numbered from 1.
+Built: M1-M7, innings summary, Redis scaling, last score offline, voice Ask.
+Not built: push notifications.
+Not yet verified: Redis with two instances, voice, offline mode.
+Overs are numbered from 1.
+
 ## AI usage log
-- Claude generated the first version of the server, UI, tests and docs.
-- (Add your own changes and checks here.)
+Claude wrote most of the code, tests and docs, and guided setup.
+I ran the project, set up GitHub, Supabase and Render, and deployed it.
